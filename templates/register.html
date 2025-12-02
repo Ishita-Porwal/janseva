@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Janseva - Register</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: url("{{ url_for('static', filename='image1.jpeg') }}") no-repeat center center/cover;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            overflow: hidden;
+            margin: 0;
+        }
+        .register-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+            width: 420px;
+            text-align: left;
+        }
+        .lang-selector {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        .center-text {
+            text-align: center;
+        }
+    </style>
+</head>
+<body onload="changeLanguage('hi')">
+
+<div class="lang-selector">
+    <label for="language">🌐</label>
+    <select id="language" class="form-select" onchange="changeLanguage(this.value)">
+        <option value="hi">हिन्दी</option>
+        <option value="en">English</option>
+    </select>
+</div>
+
+<div class="register-container">
+    <h4 id="register-title">जनसेवा में पंजीकरण करें</h4>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div>
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('register') }}" method="POST" onsubmit="return validateForm()">
+
+        <div class="mb-3 d-flex">
+            <input type="text" id="first-name" name="first_name" class="form-control me-2" placeholder="पहला नाम" required>
+            <input type="text" id="last-name" name="last_name" class="form-control" placeholder="अंतिम नाम" required>
+        </div>
+        <input type="hidden" name="username" id="hidden-username">
+
+        <div class="mb-3">
+            <label id="dob-label" for="dob">जन्म तिथि:</label>
+            <input type="date" id="dob" name="dob" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label id="gender-label" for="gender">लिंग:</label>
+            <select id="gender" name="gender" class="form-control" required>
+                <option value="" disabled selected>लिंग चुनें</option>
+                <option value="male">पुरुष</option>
+                <option value="female">महिला</option>
+                <option value="other">कहना नहीं चाहते</option>
+            </select>
+        </div>
+        <div class="mb-3">
+            <input type="text" id="phone" name="phone" class="form-control" placeholder="फोन नंबर" required>
+        </div>
+        <div class="mb-3">
+            <input type="email" id="email" name="email" class="form-control" placeholder="ईमेल पता" required>
+        </div>
+        <div class="mb-3 position-relative">
+            <input type="password" id="password" name="password" class="form-control" placeholder="पासवर्ड डालें" required>
+            <span class="position-absolute top-50 end-0 translate-middle-y me-3" style="cursor: pointer;" onclick="togglePassword('password', this)">👁</span>
+        </div>
+        <div class="mb-3 position-relative">
+            <input type="password" id="confirm-password" name="confirm_password" class="form-control" placeholder="पासवर्ड की पुष्टि करें" required>
+            <span class="position-absolute top-50 end-0 translate-middle-y me-3" style="cursor: pointer;" onclick="togglePassword('confirm-password', this)">👁</span>
+        </div>
+
+        <button type="submit" id="register-btn" class="btn btn-primary w-100">रजिस्टर करें</button>
+    </form>
+
+    <p class="mt-3 center-text" id="login-text">पहले से खाता है? <a href="{{ url_for('home') }}">लॉगिन करें</a></p>
+</div>
+
+<script>
+    function changeLanguage(lang) {
+        if (lang === 'en') {
+            document.getElementById("register-title").innerText = "Register on Janseva";
+            document.getElementById("first-name").placeholder = "First Name";
+            document.getElementById("last-name").placeholder = "Last Name";
+            document.getElementById("dob-label").innerText = "Date of Birth:";
+            document.getElementById("gender-label").innerText = "Gender:";
+            document.getElementById("gender").options[0].text = "Select Gender";
+            document.getElementById("gender").options[1].text = "Male";
+            document.getElementById("gender").options[2].text = "Female";
+            document.getElementById("gender").options[3].text = "Prefer not to say";
+            document.getElementById("phone").placeholder = "Phone Number";
+            document.getElementById("email").placeholder = "Email Address";
+            document.getElementById("password").placeholder = "Enter Password";
+            document.getElementById("confirm-password").placeholder = "Confirm Password";
+            document.getElementById("register-btn").innerText = "Register";
+            document.getElementById("login-text").innerHTML = "Already have an account? <a href='{{ url_for('home') }}'>Login</a>";
+        } else {
+            document.getElementById("register-title").innerText = "जनसेवा में पंजीकरण करें";
+            document.getElementById("first-name").placeholder = "पहला नाम";
+            document.getElementById("last-name").placeholder = "अंतिम नाम";
+            document.getElementById("dob-label").innerText = "जन्म तिथि:";
+            document.getElementById("gender-label").innerText = "लिंग:";
+            document.getElementById("gender").options[0].text = "लिंग चुनें";
+            document.getElementById("gender").options[1].text = "पुरुष";
+            document.getElementById("gender").options[2].text = "महिला";
+            document.getElementById("gender").options[3].text = "कहना नहीं चाहते";
+            document.getElementById("phone").placeholder = "फोन नंबर";
+            document.getElementById("email").placeholder = "ईमेल पता";
+            document.getElementById("password").placeholder = "पासवर्ड डालें";
+            document.getElementById("confirm-password").placeholder = "पासवर्ड की पुष्टि करें";
+            document.getElementById("register-btn").innerText = "रजिस्टर करें";
+            document.getElementById("login-text").innerHTML = "पहले से खाता है? <a href='{{ url_for('home') }}'>लॉगिन करें</a>";
+        }
+    }
+
+    function validateForm() {
+        const first = document.getElementById("first-name").value.trim();
+        const last = document.getElementById("last-name").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const pass = document.getElementById("password").value;
+        const confirmPass = document.getElementById("confirm-password").value;
+
+        const phoneRegex = /^[0-9]{10}$/;
+        if (!phoneRegex.test(phone)) {
+            alert("Please enter a valid 10-digit phone number.");
+            return false;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            alert("Please enter a valid email address.");
+            return false;
+        }
+
+        if (pass !== confirmPass) {
+            alert("Passwords do not match!");
+            return false;
+        }
+
+        document.getElementById("hidden-username").value = first + " " + last;
+        return true;
+    }
+
+    function togglePassword(fieldId, icon) {
+        const field = document.getElementById(fieldId);
+        if (field.type === "password") {
+            field.type = "text";
+            icon.textContent = "🙈";
+        } else {
+            field.type = "password";
+            icon.textContent = "👁";
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const pass = document.getElementById("password");
+        const confirmPass = document.getElementById("confirm-password");
+
+        confirmPass.addEventListener("input", () => {
+            confirmPass.style.borderColor = pass.value === confirmPass.value ? "green" : "red";
+        });
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Dialogflow Messenger -->
+<script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
+<df-messenger
+  chat-title="Jannsevak"
+  agent-id="edca387e-5a97-462d-95da-c6308c4a0c1b"
+  language-code="en">
+</df-messenger>
+
+</body>
+</html>

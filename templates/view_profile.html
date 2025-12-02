@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Profile - Janseva</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: url("{{ url_for('static', filename='image1.jpeg') }}") no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .profile-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 {
+            text-align: center;
+            color: rgba(0, 77, 64, 0.9);
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            margin-top: 5px;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: rgba(0, 77, 64, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            margin-top: 20px;
+            width: 100%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 15px;
+            display: block;
+            text-decoration: none;
+            color: #333;
+        }
+
+        .message {
+            color: green;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .alert {
+            padding: 15px;
+            background-color: #4CAF50;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .alert.error {
+            background-color: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-box">
+        <h2>👤 My Profile</h2>
+
+        <!-- Flash message display -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/update_profile">
+            <label>Username</label>
+            <input type="text" name="username" value="{{ user.username }}" readonly>
+
+            <label>Email</label>
+            <input type="email" name="email" value="{{ user.email }}" required>
+
+            <label>Date of Birth</label>
+            <input type="date" name="dob" value="{{ user.dob }}">
+
+            <label>Caste Category</label>
+            <select name="category">
+                <option value="">Select</option>
+                <option value="General" {% if user.category == 'General' %}selected{% endif %}>General</option>
+                <option value="OBC" {% if user.category == 'OBC' %}selected{% endif %}>OBC</option>
+                <option value="SC" {% if user.category == 'SC' %}selected{% endif %}>SC</option>
+                <option value="ST" {% if user.category == 'ST' %}selected{% endif %}>ST</option>
+            </select>
+
+            <button type="submit">Save Changes</button>
+        </form>
+
+        <a class="back-link" href="/dashboard">← Back to Dashboard</a>
+    </div>
+</body>
+</html>

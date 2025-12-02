@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Center</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f9f9f9;
+            color: #000000;
+            background-image: url('/static/image1.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .dark-mode {
+            background-color: #1a1a1a;
+            color: #000000;
+        }
+
+        h1 {
+            color:rgba(0, 77, 64, 0.9);
+            text-align: center;
+            transition: color 0.3s;
+        }
+
+        .help-section {
+            max-width: 800px;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            transition: background 0.3s;
+        }
+
+        .dark-mode .help-section {
+            background: rgba(26, 26, 26, 0.9);
+        }
+
+        h2 {
+            color: #1A3C34;
+            margin-top: 15px;
+            transition: color 0.3s;
+        }
+
+        p, ul, li, a {
+            color: #000000;
+            transition: color 0.3s;
+        }
+
+        strong {
+            color: #1A3C34;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .toggle-dark-mode {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #fff;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .dark-mode .toggle-dark-mode {
+            background-color: #333;
+            color: #fff;
+            border-color: #666;
+        }
+
+        .dashboard-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #ffffff;
+            color: #000000;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        .dashboard-button:hover {
+            background-color: #f0f0f0;
+            border-color: #999;
+        }
+
+        .dark-mode .dashboard-button {
+            background-color: #333;
+            color: #ffffff;
+            border-color: #666;
+        }
+
+        .dark-mode .dashboard-button:hover {
+            background-color: #444;
+            border-color: #999;
+        }
+    </style>
+</head>
+<body>
+    <a href="{{ url_for('dashboard') }}" class="dashboard-button">← Back to Dashboard</a>
+    <button class="toggle-dark-mode" onclick="toggleDarkMode()">Toggle Dark Mode</button>
+    <h1>Help Center</h1>
+
+    <div class="help-section">
+        <h2>Getting Started</h2>
+        <p>Welcome to our platform! Here’s how to get started:</p>
+        <ul>
+            <li><strong>Sign Up/Login:</strong> Create an account or log in using the "View Profile" option.</li>
+            <li><strong>Explore Settings:</strong> Customize your experience via the "Settings" menu.</li>
+            <li><strong>Navigation:</strong> Use the dropdown menu to access features like "Notifications" or "Help Center."</li>
+        </ul>
+
+        <h2>Account Management</h2>
+        <ul>
+            <li><strong>Change Password:</strong> Update your password securely via the "Change Password" option.</li>
+            <li><strong>Toggle Dark Mode:</strong> Switch between light and dark themes using "Toggle Dark Mode."</li>
+            <li><strong>Delete Account:</strong> Permanently delete your account via "Delete Account" (proceed with caution).</li>
+        </ul>
+
+        <h2>Troubleshooting</h2>
+        <ul>
+            <li><strong>Login Issues:</strong> Ensure your credentials are correct. Reset your password if needed.</li>
+            <li><strong>Page Not Loading:</strong> Clear your browser cache or try a different browser.</li>
+            <li><strong>Contact Support:</strong> Reach out via the "Feedback" option below for further assistance.</li>
+        </ul>
+
+        <h2>Features & Tips</h2>
+        <ul>
+            <li><strong>Notifications:</strong> Stay updated by enabling notifications in the menu.</li>
+            <li><strong>Privacy:</strong> Review and adjust settings in "Privacy & Permissions."</li>
+            <li><strong>Feedback:</strong> Share your thoughts or report issues using the "Feedback" link.</li>
+        </ul>
+
+        <h2>Additional Resources</h2>
+        <p>If you need immediate help, use the "Feedback" option to contact us!</p>
+    </div>
+
+    <script>
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+    </script>
+</body>
+</html>

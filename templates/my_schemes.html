@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मेरी योजनाएं</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url("{{ url_for('static', filename='image1.jpeg') }}") no-repeat center center fixed;
+            background-size: cover;
+            position: relative;
+            z-index: 1;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 30px;
+            background-color: rgba(0, 77, 64, 0.9);
+            backdrop-filter: blur(5px);
+            border-bottom: 2px solid #ccc;
+            position: relative;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .topbar-left img {
+            height: 50px;
+            width: 50px;
+        }
+
+        .topbar button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 10px;
+            background-color: rgba(0, 77, 64, 0.9);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            margin-left: 20px;
+        }
+
+        .topbar button i {
+            color: white;
+        }
+
+        .topbar-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        .center-heading {
+            text-align: center;
+        }
+
+        h2 {
+            text-align: center;
+            margin: 30px 0 10px;
+            color: #ffffff;
+            font-size: 28px;
+            background-color: #004d40;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .sort-section {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .sort-section select {
+            padding: 8px 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .card {
+            border: 2px solid #eee;
+            border-radius: 15px;
+            box-shadow: 2px 2px 12px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            color: #2d3436;
+            animation: fadeInScale 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .card:hover {
+            transform: scale(1.08);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 128, 255, 0.4);
+            z-index: 1;
+        }
+
+        .card img {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        @keyframes fadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .farmer { background: linear-gradient(135deg, #a8edea, #fed6e3); }
+        .woman { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .student { background: linear-gradient(135deg, #5ee7df, #b490ca); }
+        .senior { background: linear-gradient(135deg, #fddb92, #d1fdff); }
+        .youth { background: linear-gradient(135deg, #fbc2eb, #a6c1ee); }
+        .financial { background: linear-gradient(135deg, #ffecd2, #fcb69f); }
+        .scholarship { background: linear-gradient(135deg, #cfd9df, #e2ebf0); }
+    </style>
+</head>
+<body>
+
+<!-- Top Navigation Bar -->
+<div class="topbar">
+    <div class="topbar-left">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+        <button onclick="window.location.href='/dashboard'" title="होम">
+            <i class="fas fa-home"></i>
+        </button>
+    </div>
+    <div class="topbar-center" id="navTitle">सभी योजनाएं</div>
+    <div class="topbar-right" style="display: flex; align-items: center; gap: 10px;">
+        <button onclick="toggleLanguage()" title="भाषा बदलें">
+            <i class="fas fa-language"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Heading & Sort -->
+<div class="center-heading">
+    <h2 id="heading1">वर्ग वार योजनाएं</h2>
+</div>
+
+<!-- Cards: Category -->
+<div class="grid" id="categoryGrid">
+    <div class="card farmer" data-url="/farmer_schemes">
+        <img src="{{ url_for('static', filename='farmer.png') }}" alt="किसान">
+        <p id="label1">किसान</p>
+    </div>
+    <div class="card woman" data-url="/women_schemes">
+        <img src="{{ url_for('static', filename='woman.png') }}" alt="महिला">
+        <p id="label2">महिला</p>
+    </div>
+    <div class="card student" data-url="/student_schemes">
+        <img src="{{ url_for('static', filename='kids.png') }}" alt="छात्र">
+        <p id="label3">छात्र</p>
+    </div>
+    <div class="card senior" data-url="/senior_schemes">
+        <img src="{{ url_for('static', filename='old.png') }}" alt="बुजुर्ग">
+        <p id="label4">बुजुर्ग</p>
+    </div>
+    <div class="card youth" data-url="/youth_schemes">
+        <img src="{{ url_for('static', filename='young.png') }}" alt="युवा">
+        <p id="label5">युवा</p>
+    </div>
+</div>
+
+<!-- Benefits Heading -->
+<div class="center-heading">
+    <h2 id="heading2">लाभ</h2>
+</div>
+
+<div class="grid">
+    <div class="card financial" data-url="/financial_help">
+        <img src="{{ url_for('static', filename='allowence.png') }}" alt="वित्तीय सहायता">
+        <p id="label6">वित्तीय सहायता / भत्ता</p>
+    </div>
+    <div class="card scholarship" data-url="/scholarship">
+        <img src="{{ url_for('static', filename='scholarship.png') }}" alt="छात्रवृत्ति">
+        <p id="label7">छात्रवृत्ति</p>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    let isHindi = true;
+
+    function toggleLanguage() {
+        isHindi = !isHindi;
+        document.getElementById("heading1").innerText = isHindi ? "वर्ग वार योजनाएं" : "Schemes by Category";
+        document.getElementById("heading2").innerText = isHindi ? "लाभ" : "Benefits";
+        document.getElementById("label1").innerText = isHindi ? "किसान" : "Farmer";
+        document.getElementById("label2").innerText = isHindi ? "महिला" : "Woman";
+        document.getElementById("label3").innerText = isHindi ? "छात्र" : "Student";
+        document.getElementById("label4").innerText = isHindi ? "बुजुर्ग" : "Senior";
+        document.getElementById("label5").innerText = isHindi ? "युवा" : "Youth";
+        document.getElementById("label6").innerText = isHindi ? "वित्तीय सहायता / भत्ता" : "Financial Help";
+        document.getElementById("label7").innerText = isHindi ? "छात्रवृत्ति" : "Scholarship";
+        document.getElementById("navTitle").innerText = isHindi ? "सभी योजनाएं" : "All Schemes";
+    }
+
+    const clickSound = new Audio("{{ url_for('static', filename='click.mp3') }}");
+
+    document.querySelectorAll(".card").forEach((card, index) => {
+        // Animate in
+        setTimeout(() => {
+            card.style.opacity = "1";
+        }, index * 100);
+
+
+    const clickSound = new Audio("{{ url_for('static', filename='click.mp3') }}");
+
+    document.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", () => {
+            clickSound.currentTime = 0;
+            clickSound.play();
+            if (navigator.vibrate) {
+                navigator.vibrate(100);  // Optional: Adds a vibration effect on supported devices
+            }
+        });
+    });
+
+
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <title>जनसेवा - Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-light: #ffffff;
+      --bg-dark: #1a1a1a;
+      --text-light: #000000;
+      --text-dark: #ffffff;
+      --navbar-bg: rgba(0, 77, 64, 0.9);
+      --sidebar-bg: rgba(0, 77, 64, 0.95);
+      --container-bg: rgba(255, 255, 255, 0.85);
+      --container-dark-bg: rgba(30, 30, 30, 0.9);
+      --accent-color: #004d40;
+      --hover-bg: #e8f5e9;
+      --dark-hover-bg: rgba(255, 255, 255, 0.15);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: url("{{ url_for('static', filename='image1.jpeg') }}") no-repeat center center fixed;
+      background-size: cover;
+      color: var(--text-light);
+      margin: 0;
+      transition: color 0.3s;
+      position: relative;
+    }
+
+    body.dark-mode {
+      color: var(--text-dark);
+    }
+
+    body.dark-mode::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7); /* Dark overlay */
+      z-index: -1;
+      pointer-events: none; /* Ensures it doesn't interfere with clicks */
+    }
+
+    .navbar {
+      background-color: var(--navbar-bg);
+      height: 90px;
+      z-index: 1000;
+    }
+
+    .navbar-logo {
+      height: 60px;
+      margin-left: 10px;
+    }
+
+    .search-bar {
+      width: 500px;
+      padding-left: 35px;
+    }
+
+    .search-container {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 18px;
+      color: gray;
+    }
+
+    .voice-icon {
+      height: 28px;
+      width: 28px;
+      margin-left: 10px;
+      cursor: pointer;
+      filter: invert(100%);
+    }
+
+    .container-content {
+      background: var(--container-bg);
+      padding: 40px;
+      border-radius: 20px;
+      margin-top: 60px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+      color: var(--text-light);
+    }
+
+    .container-content.dark-mode {
+      background: var(--container-dark-bg);
+      color: var(--text-dark);
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      font-weight: 600;
+      color: var(--accent-color);
+    }
+
+    .navbar-center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+    }
+
+    .dropdown-menu.custom-menu {
+      background-color: var(--bg-light);
+      border-radius: 10px;
+      border: none;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      min-width: 180px;
+      animation: slideIn 0.3s ease;
+    }
+
+    .dropdown-menu.custom-menu.dark-mode {
+      background-color: #2c2c2c;
+      color: var(--text-dark);
+    }
+
+    .dropdown-menu.custom-menu .dropdown-item {
+      padding: 10px 20px;
+      font-weight: 500;
+      transition: background-color 0.2s;
+      color: var(--text-light);
+    }
+
+    .dropdown-menu.custom-menu .dropdown-item:hover {
+      background-color: var(--hover-bg);
+    }
+
+    .dropdown-menu.custom-menu.dark-mode .dropdown-item {
+      color: var(--text-dark);
+    }
+
+    .dropdown-menu.custom-menu.dark-mode .dropdown-item:hover {
+      background-color: var(--dark-hover-bg);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: -220px;
+      width: 220px;
+      height: 100%;
+      background-color: var(--sidebar-bg);
+      box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+      padding: 90px 20px 20px;
+      transition: left 0.3s ease;
+      z-index: 999;
+    }
+
+    .sidebar.show {
+      left: 0;
+    }
+
+    .sidebar a {
+      display: block;
+      margin-bottom: 25px;
+      font-weight: 500;
+      color: var(--text-dark);
+      text-decoration: none;
+      font-size: 16px;
+      padding: 10px 15px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    .sidebar a:hover {
+      background-color: var(--dark-hover-bg);
+    }
+
+    .step-box {
+      background: var(--bg-light);
+      padding: 25px;
+      border-radius: 16px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      cursor: pointer;
+      height: 100%;
+      font-weight: bold;
+      color: var(--text-light);
+    }
+
+    .step-box.dark-mode {
+      background: #333;
+      color: var(--text-dark);
+    }
+
+    .step-box:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 10px 20px rgba(0, 128, 0, 0.2);
+      background: var(--hover-bg);
+    }
+
+    .step-box.dark-mode:hover {
+      background: var(--dark-hover-bg);
+    }
+
+    .arrow {
+      font-size: 30px;
+      color: var(--accent-color);
+      line-height: 60px;
+    }
+
+    .how-it-works {
+      margin-bottom: 120px;
+      font-size: 22px;
+    }
+
+    .how-it-works h2 {
+      color: var(--accent-color);
+      font-weight: 800;
+      font-size: 40px;
+      letter-spacing: 1px;
+      margin-bottom: 40px;
+    }
+
+    .how-it-works .step-box p {
+      font-size: 14px;
+    }
+
+    .how-it-works-wrapper {
+      margin-bottom: 200px;
+    }
+    .dropdown-submenu > .dropdown-menu {
+      top: 0;
+      left: 100%;
+      margin-top: -1px;
+    }
+    .dropdown-submenu:hover > .dropdown-menu {
+      display: block;
+    }
+    .dropdown-submenu > .dropdown-toggle::after {
+      content: "▶️";
+      float: right;
+      margin-left: 5px;
+      border: none !important;
+    }
+
+    .site-footer {
+      background-color: var(--navbar-bg);
+      color: var(--text-dark);
+      padding: 40px 20px 20px;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+    }
+
+    .footer-column {
+      flex: 1;
+      min-width: 200px;
+      margin-bottom: 20px;
+    }
+
+    .footer-column h2,
+    .footer-column h3 {
+      margin-bottom: 15px;
+    }
+
+    .footer-column ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .footer-column ul li {
+      margin-bottom: 10px;
+    }
+
+    .footer-column ul li a {
+      color: #ccc;
+      text-decoration: none;
+    }
+
+    .footer-column ul li a:hover {
+      color: var(--text-dark);
+    }
+
+    .social-icons a img {
+      width: 24px;
+      margin-right: 10px;
+    }
+
+    .footer-bottom {
+      text-align: center;
+      border-top: 1px solid #333;
+      padding-top: 15px;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #aaa;
+      width: 100%;
+    }
+
+    /* Platform Section Styling */
+    .platform-section {
+      background: var(--container-bg);
+      padding: 40px;
+      border-radius: 20px;
+      margin: 40px auto;
+      max-width: 950px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      color: var(--text-light);
+    }
+
+    .platform-section.dark-mode {
+      background: var(--container-dark-bg);
+      color: var(--text-dark);
+    }
+
+    .platform-text {
+      text-align: left;
+      max-width: 50%;
+    }
+
+    .platform-text h2 {
+      color: var(--accent-color);
+      font-weight: 500;
+      font-size: 24px;
+      margin-bottom: 15px;
+    }
+
+    .platform-text p {
+      color: var(--text-light);
+    }
+
+    .platform-text.dark-mode p {
+      color: var(--text-dark);
+    }
+
+    .platform-images {
+      max-width: 40%;
+      text-align: right;
+    }
+
+    /* Carousel Styling */
+    .carousel-inner img {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      max-height: 200px; /* Adjust as needed */
+    }
+
+    /* Knowledge Section Styling */
+    .knowledge-section {
+      background: var(--container-bg);
+      padding: 40px;
+      border-radius: 20px;
+      margin: 40px auto;
+      max-width: 950px;
+      text-align: center;
+      color: var(--text-light);
+    }
+
+    .knowledge-section.dark-mode {
+      background: var(--container-dark-bg);
+      color: var(--text-dark);
+    }
+
+    .knowledge-section h2 {
+      color: var(--accent-color);
+      font-weight: 500;
+      font-size: 20px;
+      margin-bottom: 20px;
+    }
+
+    .knowledge-section p {
+      color: var(--text-light);
+    }
+
+    .knowledge-section.dark-mode p {
+      color: var(--text-dark);
+    }
+
+    .knowledge-section .faq-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .knowledge-section .faq-list li {
+      margin-bottom: 10px;
+    }
+
+    .knowledge-section .faq-list li a {
+      color: var(--accent-color);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .knowledge-section .faq-list li a:hover {
+      text-decoration: underline;
+    }
+
+    .contact-dropdown {
+      display: none;
+      margin-top: 10px;
+      color: #ccc;
+    }
+
+    .contact-arrow {
+      cursor: pointer;
+      color: var(--text-dark);
+      margin-right: 5px;
+    }
+
+    .useful-links img {
+      width: 40px;
+      height: 40px;
+      margin-right: 10px;
+      cursor: pointer;
+    }
+
+    body.dark-mode .contact-arrow {
+      color: var(--text-dark);
+    }
+  </style>
+</head>
+<body onload="changeLanguage('hi')">
+
+<!-- Sidebar -->
+<div id="sidebar" class="sidebar">
+  <a href="{{ url_for('my_schemes') }}" id="menu-all">सभी योजनाएं</a>
+  <a href="#" id="menu-quick">त्वरित लिंक</a>
+  <a href="#" id="menu-recent">हाल ही में देखी गई</a>
+  <a href="#" id="menu-fav">पसंदीदा</a>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark position-relative">
+  <div class="container-fluid d-flex align-items-center justify-content-between px-4">
+    <div class="d-flex align-items-center gap-3">
+      <button class="btn btn-outline-light me-2" onclick="toggleSidebar()" id="menuBtn">☰</button>
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="navbar-logo">
+    </div>
+
+    <div class="navbar-center">
+      <div class="search-container d-flex align-items-center">
+        <span class="search-icon">🔍</span>
+        <input class="form-control search-bar" type="search" id="searchBox" placeholder="योजनाओं को खोजें..." aria-label="Search">
+        <img src="{{ url_for('static', filename='microphone-solid.svg') }}" alt="Voice Search" class="voice-icon" onclick="startVoiceSearch()">
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <div class="dropdown">
+        <button class="btn btn-light d-flex align-items-center dropdown-toggle" type="button" data-bs-toggle="dropdown">
+          <i class="fas fa-user-circle me-2"></i> My Profile
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end custom-menu">
+          <li>
+            <a class="dropdown-item" href="{{ url_for('view_profile') }}">👤 View Profile</a>
+          </li>
+          <li class="dropdown-submenu position-relative">
+            <a class="dropdown-item dropdown-toggle" href="#">⚙️ Settings</a>
+            <ul class="dropdown-menu position-absolute top-0 start-100 custom-menu">
+              <li>
+                <a class="dropdown-item d-flex align-items-center" href="{{ url_for('change_password') }}">
+                  <span class="me-2">🔐</span> Change Password
+                </a>
+              </li>
+              <li><a class="dropdown-item" href="#" onclick="toggleDarkMode()">🌙 Toggle Dark Mode</a></li>
+              <li class="dropdown-item d-flex align-items-center justify-content-between">
+                <span>🔔 Notifications</span>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" id="notificationsToggle" checked onchange="toggleNotifications()">
+                </div>
+              </li>              
+              
+              <li><a class="dropdown-item" href="/settings/privacy">🛡️ Privacy & Permissions</a></li>
+              <li><a class="dropdown-item text-danger" href="/delete-account">🗑️ Delete Account</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('help') }}"> ❓ Help Center</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('feedback') }}">💬 Feedback</a></li>
+            </ul>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">🚪 Logout</a></li>
+        </ul>
+      </div>
+
+      <div class="dropdown ms-2">
+        <button class="btn btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+          🌐 भाषा / Language
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end custom-menu">
+          <li><a class="dropdown-item" href="#" onclick="changeLanguage('hi')">हिन्दी</a></li>
+          <li><a class="dropdown-item" href="#" onclick="changeLanguage('en')">English</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Welcome -->
+<div class="container mt-5">
+  <div class="container-content text-center">
+    <h1 id="welcome-msg">जनसेवा में आपका स्वागत है, {{ current_user.username }} 👋</h1>
+    <p id="scheme-info">यहाँ पर आप सरकारी योजनाओं की जानकारी प्राप्त कर सकते हैं।</p>
+  </div>
+</div>
+
+<!-- How It Works -->
+<section class="how-it-works-wrapper container">
+  <div class="how-it-works text-center my-5">
+    <h2 id="how-it-works-heading">How it works</h2>
+    <div class="row justify-content-center align-items-center g-4">
+      <div class="col-md-3">
+        <div class="step-box" onclick="alert('Enter Details')">
+          <i class="fa-solid fa-file-lines fa-2x mb-3 text-success"></i>
+          <h5 class="text-success" id="step1-title">Enter Details</h5>
+          <p class="text-muted" id="step1-desc">Start by entering your <strong>basic details</strong>!</p>
+        </div>
+      </div>
+      <div class="col-md-1 d-none d-md-block text-center arrow">➡️</div>
+      <div class="col-md-3">
+        <div class="step-box" onclick="alert('Search')">
+          <i class="fa-solid fa-magnifying-glass fa-2x mb-3 text-success"></i>
+          <h5 class="text-success" id="step2-title">Search</h5>
+          <p class="text-muted" id="step2-desc">Find <strong>relevant schemes</strong> easily!</p>
+        </div>
+      </div>
+      <div class="col-md-1 d-none d-md-block text-center arrow">➡️</div>
+      <div class="col-md-3">
+        <div class="step-box" onclick="alert('Select & Apply')">
+          <i class="fa-solid fa-circle-check fa-2x mb-3 text-success"></i>
+          <h5 class="text-success" id="step3-title">Select & Apply</h5>
+          <p class="text-muted" id="step3-desc">Choose the best scheme and <strong>apply</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Platform Section -->
+<section class="platform-section">
+  <div class="platform-text">
+    <h2 id="platform-title">About Janseva</h2>
+    <p id="platform-text">
+      Janseva is a digital portal that aims to connect citizens with various government schemes. It provides an innovative, technology-based solution to discover scheme information based upon the eligibility of the citizen. The platform helps the citizen to find the right Government schemes for them. It also guides on how to apply for different Government schemes. Thus no need to visit multiple Government websites.
+    </p>
+  </div>
+  <div class="platform-images">
+    <div id="carouselExample" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        <div class="carousel-item active">
+          <img src="{{ url_for('static', filename='swipe1.jpg') }}" class="d-block w-100" alt="Swipe Image 1">
+        </div>
+        <div class="carousel-item">
+          <img src="{{ url_for('static', filename='swipe2.jpg') }}" class="d-block w-100" alt="Swipe Image 2">
+        </div>
+        <div class="carousel-item">
+          <img src="{{ url_for('static', filename='swipe3.jpg') }}" class="d-block w-100" alt="Swipe Image 3">
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExample" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselExample" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Knowledge Section -->
+<section class="knowledge-section">
+  <h2 id="knowledge-title">Frequently Asked Questions</h2>
+  <p id="knowledge-text">Checkout our knowledge base for some of your answers!</p>
+  <ul class="faq-list">
+    <li><a href="#" id="faq1">What is Janseva?</a></li>
+    <li><a href="#" id="faq2">How will Janseva help common citizens?</a></li>
+    <li><a href="#" id="faq3">Can I apply for the schemes through Janseva?</a></li>
+    <li><a href="#" id="faq4">How does Janseva work? How do I check for my eligibility through Janseva?</a></li>
+    <li><a href="#" id="faq5">What all information about a particular scheme can I find on Janseva?</a></li>
+  </ul>
+</section>
+
+<!-- Scripts -->
+<script>
+  const username = "{{ current_user.username }}";
+  let darkMode = false;
+
+  function changeLanguage(lang) {
+    const searchBox = document.getElementById("searchBox");
+    const faqElements = document.querySelectorAll('.faq-list li a');
+    const footerQuickLinks = document.getElementById("footer-quick-links");
+    const footerCopyright = document.getElementById("footer-copyright");
+    const contactText = document.getElementById("contact-text");
+    const aboutUsText = document.querySelector(".about-us-text");
+    const contactUsText = document.querySelector(".contact-us-text");
+    const usefulLinksText = document.querySelector(".useful-links-text");
+    document.documentElement.lang = lang; // Update HTML lang attribute
+
+    if (lang === 'en') {
+      document.getElementById("welcome-msg").innerText = `Welcome to Janseva, ${username} 👋`;
+      document.getElementById("scheme-info").innerText = "Here you can get information about government schemes.";
+      searchBox.placeholder = "Search for Schemes...";
+      document.getElementById("menu-all").innerText = "All Schemes";
+      document.getElementById("menu-quick").innerText = "Quick Link";
+      document.getElementById("menu-recent").innerText = "Recently Viewed";
+      document.getElementById("menu-fav").innerText = "Favorite";
+      document.getElementById("how-it-works-heading").innerText = "How it works";
+      document.getElementById("step1-title").innerText = "Enter Details";
+      document.getElementById("step1-desc").innerText = "Start by entering your basic details!";
+      document.getElementById("step2-title").innerText = "Search";
+      document.getElementById("step2-desc").innerText = "Find relevant schemes easily!";
+      document.getElementById("step3-title").innerText = "Select & Apply";
+      document.getElementById("step3-desc").innerText = "Choose the best scheme and apply.";
+      document.getElementById("platform-title").innerText = "About Janseva";
+      document.getElementById("platform-text").innerHTML = "Janseva is a digital portal that aims to connect citizens with various government schemes. It provides an innovative, technology-based solution to discover scheme information based upon the eligibility of the citizen. The platform helps the citizen to find the right Government schemes for them. It also guides on how to apply for different Government schemes. Thus no need to visit multiple Government websites.";
+      document.getElementById("knowledge-title").innerText = "Frequently Asked Questions";
+      document.getElementById("knowledge-text").innerText = "Checkout our knowledge base for some of your answers!";
+      faqElements[0].innerText = "What is Janseva?";
+      faqElements[1].innerText = "How will Janseva help common citizens?";
+      faqElements[2].innerText = "Can I apply for the schemes through Janseva?";
+      faqElements[3].innerText = "How does Janseva work? How do I check for my eligibility through Janseva?";
+      faqElements[4].innerText = "What all information about a particular scheme can I find on Janseva?";
+      footerQuickLinks.innerText = "Quick Links";
+      footerCopyright.innerText = "© 2025 Janseva. All rights reserved.";
+      contactText.innerText = "For any queries email us at: jannsahayta@gmail.com";
+      aboutUsText.innerText = "About Us";
+      contactUsText.innerText = "Contact Us";
+      usefulLinksText.innerText = "Useful Links";
+    } else {
+      document.getElementById("welcome-msg").innerText = `जनसेवा में आपका स्वागत है, ${username} 👋`;
+      document.getElementById("scheme-info").innerText = "यहाँ पर आप सरकारी योजनाओं की जानकारी प्राप्त कर सकते हैं।";
+      searchBox.placeholder = "योजनाओं को खोजें...";
+      document.getElementById("menu-all").innerText = "सभी योजनाएं";
+      document.getElementById("menu-quick").innerText = "त्वरित लिंक";
+      document.getElementById("menu-recent").innerText = "हाल ही में देखी गई";
+      document.getElementById("menu-fav").innerText = "पसंदीदा";
+      document.getElementById("how-it-works-heading").innerText = "कैसे काम करता है";
+      document.getElementById("step1-title").innerText = "विवरण दर्ज करें";
+      document.getElementById("step1-desc").innerHTML = "अपनी <strong>बुनियादी जानकारी</strong> दर्ज करके शुरू करें!";
+      document.getElementById("step2-title").innerText = "खोजें";
+      document.getElementById("step2-desc").innerText = "संबंधित योजनाएं आसानी से खोजें!";
+      document.getElementById("step3-title").innerText = "चुनें और आवेदन करें";
+      document.getElementById("step3-desc").innerHTML = "सर्वश्रेष्ठ योजना चुनें और <strong>आवेदन करें</strong>.";
+      document.getElementById("platform-title").innerText = "जनसेवा के बारे में";
+      document.getElementById("platform-text").innerHTML = "जनसेवा एक डिजिटल पोर्टल है जो नागरिकों को विभिन्न सरकारी योजनाओं से जोड़ता है। यह नागरिक की पात्रता के आधार पर योजना की जानकारी खोजने के लिए एक नवाचारी, प्रौद्योगिकी-आधारित समाधान प्रदान करता है। यह मंच नागरिकों को उनके लिए सही सरकारी योजनाएं खोजने में मदद करता है। यह विभिन्न सरकारी योजनाओं के लिए आवेदन करने के तरीके पर भी मार्गदर्शन करता है। इस प्रकार कई सरकारी वेबसाइट्स पर जाने की आवश्यकता नहीं है।";
+      document.getElementById("knowledge-title").innerText = "सामान्य प्रश्न";
+      document.getElementById("knowledge-text").innerText = "कुछ आपके जवाबों के लिए हमारा ज्ञान आधार देखें!";
+      faqElements[0].innerText = "जनसेवा क्या है?";
+      faqElements[1].innerText = "जनसेवा आम नागरिकों की कैसे मदद करेगा?";
+      faqElements[2].innerText = "क्या मैं जनसेवा के माध्यम से योजनाओं के लिए आवेदन कर सकता हूँ?";
+      faqElements[3].innerText = "जनसेवा कैसे काम करता है? मैं अपनी पात्रता कैसे जांच सकता हूँ?";
+      faqElements[4].innerText = "एक विशेष योजना के बारे में सभी जानकारी मैं जनसेवा पर कहाँ पा सकता हूँ?";
+      footerQuickLinks.innerText = "त्वरित लिंक";
+      footerCopyright.innerText = "© 2025 जनसेवा। सर्वाधिकार सुरक्षित।";
+      contactText.innerText = "किसी भी प्रश्न के लिए हमें ईमेल करें: jannsahayta@gmail.com";
+      aboutUsText.innerText = "हमारे बारे में";
+      contactUsText.innerText = "संपर्क करें";
+      usefulLinksText.innerText = "उपयोगी लिंक";
+    }
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+  }
+
+  function startVoiceSearch() {
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      const currentLang = document.documentElement.lang || 'hi-IN'; // Default to Hindi or current HTML lang
+      recognition.lang = currentLang === 'en' ? 'en-US' : 'hi-IN'; // Match recognition language to UI
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onresult = (event) => {
+        const speechResult = event.results[0][0].transcript;
+        const searchBox = document.getElementById('searchBox');
+        searchBox.value = speechResult;
+        console.log('Voice input:', speechResult);
+      };
+
+      recognition.onerror = (event) => {
+        console.error('Voice recognition error:', event.error);
+        alert('Voice search failed. Please try again or use text input.');
+      };
+
+      recognition.onend = () => {
+        console.log('Voice recognition ended.');
+      };
+
+      recognition.start();
+    } else {
+      alert('Voice search is not supported in your browser. Please use text input.');
+    }
+  }
+
+  function toggleContact() {
+    const contactDropdown = document.getElementById("contact-dropdown");
+    const arrow = document.querySelector(".contact-arrow");
+    if (contactDropdown.style.display === "none" || contactDropdown.style.display === "") {
+      contactDropdown.style.display = "block";
+      arrow.textContent = "▼"; // Stays downward
+    } else {
+      contactDropdown.style.display = "none";
+    }
+  }
+
+  function toggleDarkMode() {
+    darkMode = !darkMode;
+    document.body.classList.toggle('dark-mode');
+    document.querySelectorAll('.container-content').forEach(element => element.classList.toggle('dark-mode'));
+    document.querySelectorAll('.dropdown-menu.custom-menu').forEach(element => element.classList.toggle('dark-mode'));
+    document.querySelectorAll('.step-box').forEach(element => element.classList.toggle('dark-mode'));
+    document.querySelectorAll('.platform-section').forEach(element => element.classList.toggle('dark-mode'));
+    document.querySelectorAll('.knowledge-section').forEach(element => element.classList.toggle('dark-mode'));
+  }
+  
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+<script src="https://www.gstatic.com/dialogflow-console/fast/messenger/bootstrap.js?v=1"></script>
+<df-messenger
+  chat-title="jannsevak"
+  agent-id="edca387e-5a97-462d-95da-c6308c4a0c1b"
+  language-code="en"
+></df-messenger>
+</body>
+
+<!-- Add this at the bottom of your HTML body -->
+<footer class="site-footer">
+  <div class="footer-container">
+    <div class="footer-column">
+      <h3 id="footer-quick-links">त्वरित लिंक</h3>
+      <ul>
+        <li><span class="about-us-text">हमारे बारे में</span></li>
+        <li><span class="contact-arrow" onclick="toggleContact()">▼</span><span class="contact-us-text">संपर्क करें</span>
+          <div id="contact-dropdown" class="contact-dropdown">
+            <p id="contact-text">किसी भी प्रश्न के लिए हमें ईमेल करें: jannsahayta@gmail.com</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="footer-column">
+      <h3 class="useful-links-text">उपयोगी लिंक</h3>
+      <div class="useful-links">
+        <a href="https://www.digilocker.gov.in/" target="_blank"><img src="{{ url_for('static', filename='digilocker.jpeg') }}" alt="DigiLocker"></a>
+        <a href="https://cmhelpline.mp.gov.in/" target="_blank"><img src="{{ url_for('static', filename='cmhelpline.jpeg') }}" alt="CM Helpline"></a>
+        <a href="https://www.digitalindia.gov.in/" target="_blank"><img src="{{ url_for('static', filename='digitalindia.jpeg') }}" alt="Digital India"></a>
+        <a href="https://www.india.gov.in/" target="_blank"><img src="{{ url_for('static', filename='indiagov.jpeg') }}" alt="India Gov"></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p id="footer-copyright">© 2025 जनसेवा। सर्वाधिकार सुरक्षित।</p>
+  </div>
+</footer>
+
+</html>
